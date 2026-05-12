@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Efsaneler Takımı</title>
+<!-- Font Awesome 6 (ücretsiz ikonlar) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+<body>
+  <!-- KVKK Aydınlatma Metni Modal -->
+<div id="kvkkModal" class="cookie-overlay" style="display: none;">
+  <div class="cookie-box" style="max-width: 680px; max-height: 80vh; overflow-y: auto; text-align: left;">
+    <h2 style="text-align: center; margin-bottom: 20px;">
+      <i class="fas fa-shield-halved"></i> KVKK AYDINLATMA METNİ
+    </h2>
+    
+    <div class="cookie-content" style="text-align: left;">
+      <h3 style="color: #ffcc00; margin-top: 16px;">1. Veri Sorumlusu</h3>
+      <p>6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, kişisel verileriniz veri sorumlusu olarak <strong>Efsaneler Takımı</strong> tarafından işlenmektedir. İletişim için: <strong>efsanelertakimi@example.com</strong></p>
+
+      <h3 style="color: #ffcc00; margin-top: 16px;">2. İşlenen Kişisel Veriler</h3>
+      <p>Aşağıdaki kişisel verileriniz işlenmektedir:</p>
+      <ul style="padding-left: 20px; color: #c4c4d4;">
+        <li><strong>Kimlik Bilgisi:</strong> Ad-soyad (isteğe bağlı, liderlik tablosu için)</li>
+        <li><strong>İletişim Bilgisi:</strong> E-posta adresi (isteğe bağlı, skor kaydı için)</li>
+        <li><strong>İşlem Güvenliği Bilgisi:</strong> IP adresi, oturum çerezleri (localStorage)</li>
+        <li><strong>Oyun Verisi:</strong> Skor, oynama sayısı, seçilen karakter</li>
+      </ul>
+
+      <h3 style="color: #ffcc00; margin-top: 16px;">3. Kişisel Verilerin İşlenme Amaçları</h3>
+      <p>Kişisel verileriniz aşağıdaki amaçlarla işlenmektedir:</p>
+      <ul style="padding-left: 20px; color: #c4c4d4;">
+        <li>Oyun hizmetinin sunulması ve işleyişinin sağlanması</li>
+        <li>Günlük oyun hakkı limitinin kontrol edilmesi (e-posta ile)</li>
+        <li>Skor kaydı ve liderlik sıralaması oluşturulması (açık rıza ile)</li>
+        <li>QR kampanya modlarının takibi (hangi moddan gelindiğinin ölçümlenmesi)</li>
+        <li>Cihazdaki oyun istatistiklerinin hatırlanması (localStorage çerezleri)</li>
+      </ul>
+      <p><strong>Önemli:</strong> Verileriniz hiçbir şekilde pazarlama, profil oluşturma veya üçüncü kişilere satma amacıyla kullanılmaz.</p>
+
+      <h3 style="color: #ffcc00; margin-top: 16px;">4. Hukuki Sebepler</h3>
+      <p>Kişisel verileriniz aşağıdaki hukuki sebeplere dayanarak işlenmektedir:</p>
+      <ul style="padding-left: 20px; color: #c4c4d4;">
+        <li><strong>Açık Rıza (KVKK m. 5/1):</strong> E-posta ile skor kaydı ve liderlik tablosu için</li>
+        <li><strong>Meşru Menfaat (KVKK m. 5/2-f):</strong> Oyun deneyiminin sürdürülmesi ve temel işlevsellik için zorunlu çerezler</li>
+        <li><strong>Kanuni Yükümlülük (KVKK m. 5/2-ç):</strong> Yetkili kurumların talebi halinde</li>
+      </ul>
+
+      <h3 style="color: #ffcc00; margin-top: 16px;">5. Çerez Politikası</h3>
+      <p>Sitemizde kullanılan çerezler:</p>
+      <table style="width: 100%; border-collapse: collapse; color: #c4c4d4; font-size: 13px; margin: 10px 0;">
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.2);">
+          <th style="padding: 8px; text-align: left; color: #ffcc00;">Çerez</th>
+          <th style="padding: 8px; text-align: left; color: #ffcc00;">Amaç</th>
+          <th style="padding: 8px; text-align: left; color: #ffcc00;">Süre</th>
+        </tr>
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+          <td style="padding: 8px;">kvkk_consent</td>
+          <td style="padding: 8px;">Açık rıza onay durumu</td>
+          <td style="padding: 8px;">1 yıl</td>
+        </tr>
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+          <td style="padding: 8px;">playCount</td>
+          <td style="padding: 8px;">Toplam oynama sayısı</td>
+          <td style="padding: 8px;">Kalıcı</td>
+        </tr>
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+          <td style="padding: 8px;">bestScore / lastCharacter</td>
+          <td style="padding: 8px;">En yüksek skor ve son karakter</td>
+          <td style="padding: 8px;">Kalıcı</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px;">attempts</td>
+          <td style="padding: 8px;">Günlük oyun hakkı takibi</td>
+          <td style="padding: 8px;">24 saat</td>
+        </tr>
+      </table>
+      <p>Bu çerezler tamamen işlevseldir ve 2026 güncel KVKK/GDPR düzenlemelerine uygun olarak yalnızca açık rıza ile çalışır.</p>
+
+      <h3 style="color: #ffcc00; margin-top: 16px;">6. Veri Güvenliği ve Saklama Süresi</h3>
+      <p>E-posta adresleri ve skorlar Supabase altyapısında şifrelenmiş olarak saklanır. Verileriniz, skor kaydı amacıyla saklanır ve talep etmeniz halinde 30 gün içinde silinir.</p>
+
+      <h3 style="color: #ffcc00; margin-top: 16px;">7. Haklarınız (KVKK m. 11)</h3>
+      <p>Kanunun 11. maddesi kapsamında aşağıdaki haklara sahipsiniz:</p>
+      <ul style="padding-left: 20px; color: #c4c4d4;">
+        <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme</li>
+        <li>İşlenmişse bilgi talep etme</li>
+        <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme</li>
+        <li>Yurt içinde / yurt dışında aktarıldığı 3. kişileri bilme</li>
+        <li>Eksik / yanlış işlenmişse düzeltilmesini isteme</li>
+        <li>KVKK m. 7'deki şartlar çerçevesinde silinmesini veya yok edilmesini isteme</li>
+        <li>Otomatik sistemlerle analiz suretiyle aleyhinize bir sonuç çıkmasına itiraz etme</li>
+        <li>Kanuna aykırı işlenmesi sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+      </ul>
+      <p>Talepleriniz için: <strong>kvkk@efsanelertakimi.com</strong></p>
+
+      <h3 style="color: #ffcc00; margin-top: 16px;">8. Uluslararası Uyumluluk</h3>
+      <p>Bu oyun, 2026 itibarıyla Türkiye KVKK ve Avrupa Birliği GDPR (Genel Veri Koruma Tüzüğü) ile tam uyumlu olarak tasarlanmıştır. Açık rıza olmadan hiçbir kişisel veri işlenmez, ret hakkı kabul kadar kolaydır, çerezler önceden yüklenmez [citation:1][citation:6].</p>
+    </div>
+    
+    <button onclick="closeKVKKModal()" class="btn-accept" style="margin-top: 20px;">
+      <i class="fas fa-times-circle"></i> KAPAT
+    </button>
+  </div>
+</div>
+<div id="cookieModal" class="cookie-overlay">
+  <div class="cookie-box">
+    <div class="cookie-icon"><i class="fas fa-shield-halved"></i></div>
+    <h2><i class="fas fa-laptop-code"></i> Güvenli Oyun Deneyimi</h2>
+    <div class="cookie-content">
+      <p>Merhaba Oyuncu! 2026 KVKK düzenlemeleri kapsamında size daha iyi bir deneyim sunmak için çalışıyoruz.</p>
+      <p><i class="fas fa-envelope"></i> <strong>E-posta adresiniz;</strong> sadece günlük 3 oyun hakkınızı kontrol etmek ve skorunuzu liderlik tablosuna doğru bir şekilde işlemek için kullanılır.</p>
+      <p><i class="fas fa-cookie-bite"></i> <strong>Çerezler;</strong> sizin bu cihazdaki skor geçmişinizi hatırlamamıza yardımcı olur.</p>
+      <p>Verileriniz hiçbir şekilde pazarlama amacıyla kullanılmaz ve güvenli sunucularımızda şifrelenmiş olarak saklanır.</p>
+    </div>
+    <div class="cookie-actions">
+      <button onclick="acceptCookiesAndStart()" class="btn-accept"><i class="fas fa-check-circle"></i> ONAYLIYORUM VE BAŞLIYORUM</button>
+      <p style="font-size: 11px; color: #aaa; margin-top: 15px;"><i class="fas fa-file-contract"></i> *Onaylayarak Kullanım Koşullarını kabul etmiş sayılırsınız.</p>
+    </div>
+    <p style="font-size: 13px; color: #ffcc00; margin-top: 16px; cursor: pointer; text-decoration: underline;" onclick="openKVKKModal()">
+    <i class="fas fa-shield-alt"></i> KVKK Aydınlatma Metni ve Çerez Politikası
+    </p>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div class="bg"></div>
+<div class="overlay"></div>
+<div id="feedback" class="feedback"></div>
+
+<div id="helperOverlay" class="helper-overlay">
+  <div class="helper-box">
+    <div id="helperFace" class="helper-face"></div>
+    <div id="helperName" class="helper-name"></div>
+    <p id="helperMessage" class="helper-message-animate"></p>
+    <button><i class="fas fa-times-circle"></i> TAMAM</button>
+  </div>
+</div>
+
+<div id="landing" class="screen active">
+  <div class="cinematic">
+    <p class="warning" id="landingWarning"><i class="fas fa-star"></i> OPERASYON BAŞLIYOR</p>
+    <div style="text-align: center; margin-bottom: 20px;">
+  <img src="images/efsanelerlogo.png" alt="Efsaneler Takımı" class="logo-img" onerror="this.style.display='none'; this.parentElement.innerHTML='<h1 style=\'font-size: 48px; font-weight: 900;\'>EFSANELER TAKIMI</h1>'">
+</div>
+    <p id="landingText">İstanbul’da tarihi eserler tehlikede.<br>Terlik görünmezlik gücünü kullandı.<br>Efsaneler Takımı seni göreve çağırıyor.</p>
+ <div class="stats">
+      <div><i class="fas fa-gamepad"></i> Bu cihazda oynama: <span id="playCountLanding">0</span></div>
+      <div><i class="fas fa-trophy"></i> En yüksek skor: <span id="bestScoreLanding">0</span></div>
+      <div style="color: #ffcc00; font-weight: bold; margin-top: 5px;"><i class="fas fa-heart"></i> Kalan Günlük Hak: <span id="livesLanding">3</span>/3</div>
+    </div>
+    <button onclick="go('intro')"><i class="fas fa-play"></i> GÖREVE BAŞLA</button>
+   <button class="dark-btn" onclick="showLeaderboardOnly()"><i class="fas fa-trophy"></i> ÖDÜL VE SIRALAMA</button>
+
+  </div>
+</div>
+
+<div id="intro" class="screen">
+  <div class="cinematic">
+    <p class="warning" id="introWarning"><i class="fas fa-ghost"></i> TERLİK'İN PLANI</p>
+    
+    <!-- TERLİK FOTOĞRAFI -->
+    <div style="text-align: center; margin: 15px 0;">
+      <img src="images/terlik.png" alt="Terlik" class="terlik-img" onerror="this.style.display='none'">
+    </div>
+    
+    <h2 id="introTitle"><i class="fas fa-eye-slash"></i> Görünmez düşman harekete geçti.</h2>
+    <p id="introText">Sahte eserler yerleştirildi.<br>Kamyonlar yola çıkmak üzere.<br>Her karakterin kendi görevi, kendi gücü ve kendi sınavı var.</p>
+    <button onclick="go('character')"><i class="fas fa-user-astronaut"></i> TAKIMA KATIL</button>
+    <button class="dark-btn" onclick="go('landing')"><i class="fas fa-arrow-left"></i> GERİ DÖN</button>
+  </div>
+</div>
+
+<div id="character" class="screen">
+  <h2><i class="fas fa-gamepad"></i> Karakterini Seç</h2>
+  <p>Her karakterin özel gücü ve özel soru havuzu var.</p>
+  <div id="characterGrid" class="grid"></div>
+</div>
+
+<div id="characterDetail" class="screen">
+  <div class="cinematic">
+    <div id="characterDetailContent"></div>
+    <button onclick="toggleCharacterInfo()"><i class="fas fa-info-circle"></i> KARAKTERİ TANI</button>
+    <button onclick="handleContinueClick()"><i class="fas fa-forward-step"></i> OYUNA DEVAM ET</button>
+    <button class="dark-btn" onclick="go('character')"><i class="fas fa-arrow-left"></i> GERİ DÖN</button>
+  </div>
+</div>
+
+<div id="game" class="screen">
+<div class="topbar">
+  <div><i class="fas fa-hourglass-half"></i> <span id="time">20</span></div>
+  <div id="comboIndicator" style="color: #ff9900; font-weight: 900; display: none;">🔥 x0</div>
+  <div><i class="fas fa-star"></i> <span id="score">0</span></div>
+</div>
+  <div class="mission">
+    <p class="power" id="powerText"></p>
+    <h2 id="taskTitle"></h2>
+    <p id="taskDesc"></p>
+    <div id="helpArea"></div>
+    <div id="options" class="options"></div>
+  </div>
+</div>
+
+<div id="result" class="screen">
+  <div class="result-card">
+    <div class="badge" id="badge"><i class="fas fa-medal"></i></div>
+    <h2 id="resultText"></h2>
+    <div id="charText"></div>
+    <p id="levelText"></p>
+    <p id="powerResult"></p>
+    <p id="finalScore"></p>
+
+   <div id="saveArea" style="display:none;">
+        <p style="color:#00e676; font-size:14px; font-weight:bold;"><i class="fas fa-crown"></i> Sıralamaya girmeye hak kazandın!</p>
+        <input id="playerName" placeholder="Adınız">
+        <input id="playerEmail" type="email" placeholder="E-posta adresiniz">
+        <button id="saveBtn" onclick="savePlayerScore()"><i class="fas fa-save"></i> SKORU KAYDET</button>
+        <p id="limitWarning" style="color:#ff4444; font-size:12px; display:none;"><i class="fas fa-ban"></i> 24 saatlik limitin doldu!</p>
+    </div>
+
+    <div id="failMessage" style="display:none; color:#ffcc00; font-weight:bold; margin: 15px 0;">
+        <i class="fas fa-frown"></i> Sıralamaya girmek için en az 30 puan toplamalısın.<br>
+        Daha iyisini yapabilirsin!
+    </div>
+
+    <div class="gift-panel">
+      <b><i class="fas fa-gift"></i> Ödül Paneli</b><br>
+      1. sıra: Sinema bileti<br>
+      2. sıra: İmzalı afiş<br>
+      3. sıra: Karakter kartı seti
+    </div>
+
+   <div class="stats">
+      <div><i class="fas fa-gamepad"></i> Toplam oynama: <span id="playCountResult">0</span></div>
+      <div><i class="fas fa-trophy"></i> En yüksek skor: <span id="bestScoreResult">0</span></div>
+      <div style="color: #ffcc00; font-weight: bold; margin-top: 5px;"><i class="fas fa-heart"></i> Kalan Günlük Hak: <span id="livesResult">3</span>/3</div>
+    </div>
+
+    <div id="leaderboard" class="leaderboard"></div>
+
+    <button onclick="share()"><i class="fab fa-whatsapp"></i> PAYLAŞ</button>
+    <button onclick="restart()"><i class="fas fa-undo-alt"></i> TEKRAR OYNA</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script src="questions.js"></script>
+
+</body>
+</html>

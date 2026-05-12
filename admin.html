@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Efsaneler Takımı — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+ @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;800&display=swap');
+
+  :root {
+    --bg: #080c14;
+    --surface: #0f1623;
+    --border: rgba(255,204,0,0.15);
+    --gold: #ffcc00;
+    --gold-dim: rgba(255,204,0,0.08);
+    --red: #ff4444;
+    --green: #00e676;
+    --blue: #4fc3f7;
+    --purple: #ce93d8;
+    --text: #e8eaf0;
+    --muted: #5a6275;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+  }
+
+  /* LOGIN */
+  #loginScreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at center, rgba(255,204,0,0.06) 0%, transparent 70%);
+  }
+
+  .login-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px;
+    width: 360px;
+    text-align: center;
+  }
+
+  .login-box h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .login-box p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 32px;
+  }
+
+  .login-box input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    margin-bottom: 16px;
+    outline: none;
+    text-align: center;
+    letter-spacing: 4px;
+  }
+
+  .login-box input:focus {
+    border-color: var(--gold);
+  }
+
+  .login-box button {
+    width: 100%;
+    background: var(--gold);
+    color: #111;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .login-box button:hover { opacity: 0.85; }
+
+  .login-error {
+    color: var(--red);
+    font-size: 12px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* ADMIN PANEL */
+  #adminPanel { display: none; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    color: var(--gold);
+  }
+
+  header span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .logout-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    padding: 8px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .container { padding: 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* STATS CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent, var(--gold));
+  }
+
+.stat-card .label {
+    font-family: 'Outfit', sans-serif; /* Fontu değiştik */
+    font-size: 11px; /* Bir tık büyüttük */
+    font-weight: 600; /* Biraz kalınlaştırdık */
+    color: var(--muted);
+    letter-spacing: 1.5px; /* Harf arasını bir tık daralttık */
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.8; /* Daha yumuşak dursun diye */
+  }
+  .stat-card .value {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent, var(--gold));
+  }
+
+  .stat-card .sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    padding: 8px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .refresh-btn {
+    margin-left: auto;
+    background: var(--gold-dim);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--gold);
+    padding: 8px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .refresh-btn:hover { background: rgba(255,204,0,0.15); }
+
+  /* GRID LAYOUT */
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+  }
+
+  /* TABLE */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+.panel-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.2px;
+  }
+
+  .panel-header span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 12px 24px;
+    text-align: left;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  tbody td {
+    padding: 14px 24px;
+    font-size: 13px;
+  }
+
+  .rank {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .rank-1 { color: var(--gold); }
+  .rank-2 { color: #aaa; }
+  .rank-3 { color: #cd7f32; }
+
+  .player-name { font-weight: 700; color: var(--text); }
+  .char-name { 
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px; 
+    font-weight: 600;
+    color: var(--blue); /* Mavi tonda daha teknolojik durur */
+    letter-spacing: 0.2px;
+  }
+
+  .score-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--gold);
+  }
+
+  .mode-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .mode-social { background: rgba(79,195,247,0.15); color: var(--blue); }
+  .mode-poster { background: rgba(206,147,216,0.15); color: var(--purple); }
+  .mode-sinema { background: rgba(0,230,118,0.15); color: var(--green); }
+  .mode-billboard { background: rgba(255,68,68,0.15); color: var(--red); }
+
+  .date-val { color: var(--muted); font-size: 11px; }
+
+  /* SIDE PANELS */
+  .side { display: flex; flex-direction: column; gap: 20px; }
+
+  /* CHANNEL BREAKDOWN */
+  .channel-item {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .channel-item:last-child { border-bottom: none; }
+
+  .channel-info { display: flex; align-items: center; gap: 12px; }
+
+  .channel-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .channel-name { font-size: 13px; }
+  .channel-count { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; }
+
+  .bar-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin: 8px 24px 16px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  /* CHAR STATS */
+  .char-item {
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .char-item:last-child { border-bottom: none; }
+ .char-item-name { 
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px; 
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.2px;
+  }
+  .char-item-count { font-size: 11px; color: var(--muted); }
+  .char-item-avg { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: var(--gold); }
+
+  /* LOADING */
+  .loading {
+    padding: 48px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .dot-anim::after {
+    content: '...';
+    animation: dots 1.2s infinite;
+  }
+
+  @keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+  }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .panels { grid-template-columns: 1fr; }
+    .container { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>⚡ ADMIN PANELİ</h1>
+    <p>Efsaneler Takımı — Yönetim Ekranı</p>
+    <input type="password" id="passwordInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') checkLogin()">
+    <button onclick="checkLogin()">GİRİŞ YAP</button>
+    <div class="login-error" id="loginError">Hatalı şifre!</div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+
+  <header>
+    <h1>⚡ EFSANELER TAKIMI — ADMİN</h1>
+    <span id="lastUpdate">—</span>
+    <button class="logout-btn" onclick="logout()">ÇIKIŞ</button>
+  </header>
+
+  <div class="container">
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent: var(--gold)">
+        <div class="label">Toplam Oyun</div>
+        <div class="value" id="statTotal">—</div>
+        <div class="sub">kayıtlı skor</div>
+      </div>
+      <div class="stat-card" style="--accent: var(--green)">
+        <div class="label">En Yüksek Skor</div>
+        <div class="value" id="statBest">—</div>
+        <div class="sub" id="statBestName">—</div>
+      </div>
+      <div class="stat-card" style="--accent: var(--blue)">
+        <div class="label">Ortalama Skor</div>
+        <div class="value" id="statAvg">—</div>
+        <div class="sub">tüm oyuncular</div>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+  <div class="filters" style="justify-content: flex-end;">
+      <button class="refresh-btn" onclick="loadData()">↻ YENİLE</button>
+    </div>
+
+    <!-- MAIN PANELS -->
+    <div class="panels">
+
+      <!-- LEADERBOARD TABLE -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>🏆 Skor Tablosu</h2>
+          <span id="tableCount">— kayıt</span>
+        </div>
+        <div id="tableBody">
+          <div class="loading"><span class="dot-anim">YÜKLENİYOR</span></div>
+        </div>
+      </div>
+
+      <!-- SIDE -->
+      <div class="side">
+
+        <!-- CHARACTER STATS -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>🐾 Karakter İstatistikleri</h2>
+          </div>
+          <div id="charStats">
+            <div class="loading"><span class="dot-anim">YÜKLENİYOR</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // CONFIG — Kendi değerlerini buraya yaz
+  // ============================================================
+  const ADMIN_PASSWORD = "efsane2024";
+const SUPABASE_URL = "https://piytavosjxkpjsxztttj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vP1nzciuEiJ1tV3oDdx-FQ_UFdPlg_A";
+  // ============================================================
+
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+ let allData = [];
+
+  // --- LOGIN ---
+  function checkLogin() {
+    const val = document.getElementById("passwordInput").value;
+    if (val === ADMIN_PASSWORD) {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      loadData();
+    } else {
+      document.getElementById("loginError").style.display = "block";
+    }
+  }
+
+  function logout() {
+    document.getElementById("loginScreen").style.display = "flex";
+    document.getElementById("adminPanel").style.display = "none";
+    document.getElementById("passwordInput").value = "";
+  }
+
+ // loadData() içine ekle
+async function loadData() {
+  const { data, error } = await db.from("scores").select("*").order("score", { ascending: false });
+
+  if (error) { console.error(error); return; }
+
+  allData = data;
+
+  document.getElementById("lastUpdate").textContent = "Son güncelleme: " + new Date().toLocaleTimeString("tr-TR");
+
+  renderStats();
+  renderTable();
+  renderChars();
+}
+  // --- STATS ---
+// --- STATS ---
+  function renderStats() {
+    const total = allData.length;
+    const best  = allData[0];
+    const avg   = total ? Math.round(allData.reduce((s, x) => s + x.score, 0) / total) : 0;
+
+    document.getElementById("statTotal").textContent   = total;
+    document.getElementById("statBest").textContent    = best ? best.score : "—";
+    document.getElementById("statBestName").textContent = best ? best.display_name : "—";
+    document.getElementById("statAvg").textContent     = avg;
+  }
+
+  // --- TABLE ---
+// --- TABLE ---
+  function renderTable() {
+    document.getElementById("tableCount").textContent = allData.length + " kayıt";
+
+    if (!allData.length) {
+      document.getElementById("tableBody").innerHTML = '<div class="loading">Henüz kayıt yok.</div>';
+      return;
+    }
+
+    let html = `
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+           <th>Oyuncu</th>
+            <th>E-posta</th>
+            <th>Skor</th>
+            <th>Tarih</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    allData.forEach((x, i) => {
+      const rankClass = i === 0 ? "rank-1" : i === 1 ? "rank-2" : i === 2 ? "rank-3" : "rank";
+      const medal = i === 0 ? "👑" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1);
+      const date = new Date(x.created_at).toLocaleString("tr-TR", {
+        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+
+      html += `
+        <tr>
+          <td class="${rankClass}">${medal}</td>
+       <td class="player-name">${x.display_name}</td>
+        <td style="color:var(--muted); font-size:11px;">${x.email || '-'}</td>
+          <td class="score-val">${x.score}</td>
+          <td class="date-val">${date}</td>
+        </tr>
+      `;
+    });
+
+    html += "</tbody></table>";
+    document.getElementById("tableBody").innerHTML = html;
+  }
+
+  // --- CHANNELS ---
+function renderChannels() {
+  const channels = [
+    { key: "social",    label: "🔗 Link (Social)",  color: "#4fc3f7" },
+    { key: "poster",    label: "📌 Poster QR",       color: "#ce93d8" },
+    { key: "sinema",    label: "🎬 Sinema QR",        color: "#00e676" },
+    { key: "billboard", label: "🏙️ Billboard QR",   color: "#ff4444" }
+  ];
+
+  const totalClicks = allClicks.length || 1;
+  let html = "";
+
+  channels.forEach(ch => {
+    const clicks = allClicks.filter(x => (x.mode || "social") === ch.key).length;
+    const scores = allData.filter(x => (x.qr_mode || "social") === ch.key).length;
+    const pct = Math.round((clicks / totalClicks) * 100);
+
+    html += `
+      <div class="channel-item">
+        <div class="channel-info">
+          <div class="channel-dot" style="background:${ch.color}"></div>
+          <span class="channel-name">${ch.label}</span>
+        </div>
+        <div style="text-align:right">
+          <span class="channel-count" style="color:${ch.color}">${clicks}</span>
+          <div style="font-size:10px;color:var(--muted)">${scores} oyun tamamladı</div>
+        </div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill" style="width:${pct}%;background:${ch.color}"></div>
+      </div>
+    `;
+  });
+
+  document.getElementById("channelBreakdown").innerHTML = html;
+}
+
+  // --- CHAR STATS ---
+  function renderChars() {
+    const map = {};
+
+    allData.forEach(x => {
+      const k = x.character_name;
+      if (!map[k]) map[k] = { count: 0, total: 0 };
+      map[k].count++;
+      map[k].total += x.score;
+    });
+
+    const sorted = Object.entries(map)
+      .map(([name, d]) => ({ name, count: d.count, avg: Math.round(d.total / d.count) }))
+      .sort((a, b) => b.count - a.count);
+
+    let html = "";
+    sorted.forEach(x => {
+      html += `
+        <div class="char-item">
+          <div>
+            <div class="char-item-name">${x.name}</div>
+            <div class="char-item-count">${x.count} oyun</div>
+          </div>
+          <div class="char-item-avg">⌀ ${x.avg}</div>
+        </div>
+      `;
+    });
+
+    document.getElementById("charStats").innerHTML = html || '<div class="loading">Veri yok.</div>';
+  }
+</script>
+
+</body>
+</html>
